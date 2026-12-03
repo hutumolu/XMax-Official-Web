@@ -30,13 +30,13 @@ jobs:
       - name: Check for updates
         id: check
         run: |
-          LOCAL=$(git rev-parse HEAD)
-          UPSTREAM=$(git rev-parse upstream/main)
-          echo "local=$LOCAL" >> $GITHUB_OUTPUT
-          echo "upstream=$UPSTREAM" >> $GITHUB_OUTPUT
-          if [ "$LOCAL" != "$UPSTREAM" ]; then
+          git fetch upstream
+          # 检查上游是否有新的 commit（镜像仓库可能比上游多工作流文件）
+          NEW_COMMITS=$(git log HEAD..upstream/main --oneline 2>/dev/null | wc -l)
+          if [ "$NEW_COMMITS" -gt 0 ]; then
             echo "has_updates=true" >> $GITHUB_OUTPUT
-            echo "Found updates: $LOCAL -> $UPSTREAM"
+            echo "Found $NEW_COMMITS new commits from upstream"
+            git log HEAD..upstream/main --oneline
           else
             echo "has_updates=false" >> $GITHUB_OUTPUT
             echo "No updates found"
